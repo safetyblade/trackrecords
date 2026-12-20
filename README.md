@@ -46,11 +46,14 @@ lives in localStorage and never leaves the browser).
   times.
 - **Track view** — one circuit, lined up game by game: each game's
   own name for it, its layouts, your personal bests per car in that
-  game, and your full history there. On a real track shared across
-  games this is the cross game line up: side by side, never ranked.
+  game, your full history there, and — where a game sets its own
+  standard on the circuit — that reference best, labelled Reference,
+  beside your times. On a real track shared across games this is
+  the cross game line up: side by side, never ranked.
 - **Game view** — one game: the tracks it presents (under its own
-  names for them), the cars in its pack, and your times in it
-  across its tracks.
+  names for them), the cars in its pack, the reference bests the
+  game itself sets, with their sources, and your times in it across
+  its tracks.
 - **Record a time** — the manual entry form. Game, track, layout
   where the game offers variants, car, lap or full race, the time
   as the game showed it, the date, and optional assists and weather.
@@ -80,11 +83,17 @@ These rules are the foundation's honesty, and the code holds them:
 - A game, track or car that is not in a pack is absent, never
   guessed. A field no source states (a car's class, a time's
   conditions) is null, never filled in.
+- Reference bests are the games' own standards — a licence gold
+  target, a staff ghost — shown beside your times and never merged
+  into them: no personal best is computed from reference data, and
+  no cross game reference best exists either. Every reference best
+  carries the source that documents it; a combination with no
+  documented standard is absent rather than estimated.
 
 ## Data model
 
-Schema version 1 throughout. Three reference packs ship with the
-site as data in `js/store.js`; the fourth pack, your times, is held
+Schema version 1 throughout. Four reference packs ship with the
+site as data in `js/store.js`; the fifth pack, your times, is held
 in localStorage under the key `trackrecords:v1` and is exactly what
 a backup file contains:
 
@@ -126,6 +135,22 @@ kart is standard and the driver sets the weight class — so its
 entries are the drivers; Mario Kart 8 Deluxe separates the kart
 body from the driver, so its entries are kart bodies.
 
+**Reference best** — the games' own benchmark standards, curated
+with a source on every entry:
+
+| Field     | Type            | Meaning |
+| --------- | --------------- | ------- |
+| `id`      | string          | Unique id. |
+| `gameId`  | string          | A game in the games pack. |
+| `trackId` | string          | A track in the tracks pack, which that game must present. |
+| `layout`  | string \| null  | A layout that game offers for that track; null where it offers a single layout — the same rule as a time. |
+| `carId`   | string \| null  | A car in the cars pack belonging to that game, where the standard's car is in the pack; otherwise null. |
+| `carName` | string \| null  | The standard's car as its source names it, used where `carId` is null; the two are alternatives, never both. |
+| `kind`    | `"lap"` \| `"race"` | A licence gold is a lap; a Mario Kart staff ghost is the game's full course time trial distance, a race. |
+| `timeMs`  | number          | The standard in whole milliseconds, on the same time rules as a time. |
+| `label`   | string          | The standard's name (the licence test, the ghost). |
+| `source`  | string          | Where the standard is documented. Every entry carries one; an unsourced benchmark is an estimate, and estimates are not recorded. |
+
 **Time**
 
 | Field       | Type            | Meaning |
@@ -151,8 +176,14 @@ Suzuka and Silverstone in 3 each; the Circuit de la Sarthe, Brands
 Hatch and Fuji Speedway in 2 each. Tracks per game: Gran Turismo 6,
 Gran Turismo 2 7, Gran Turismo 4 12, Gran Turismo 7 12, Mario Kart
 64 4, Mario Kart 8 Deluxe 4, Forza Motorsport 5, Assetto Corsa 6,
-F1 2021 5. Coverage grows game by game without schema change; see
-BUILD_NOTES.md for what the seed covers and what it does not.
+F1 2021 5. The reference bests pack carries 16 entries across 4
+games (Gran Turismo 7, Gran Turismo 4, Mario Kart 8 Deluxe, Mario
+Kart 64) and 14 tracks, 7 of them real circuits (Monza, Laguna
+Seca, Spa, Suzuka, Sonoma, the Circuit de la Sarthe and the
+Nürburgring Nordschleife); Trial Mountain and Royal Raceway each
+carry standards from two games. Coverage grows game by game
+without schema change; see BUILD_NOTES.md for what the seed covers
+and what it does not.
 
 ## Time entry and the verification standard
 
@@ -206,6 +237,13 @@ computed. The visitor's times are their own record and are not
 published by the site by default: the feed exists only when the
 visitor opens the CARTLINK feed view in the site or downloads it.
 
+**Reference bests.** The feed carries the reference bests pack in
+its own section, apart from the times summary: every entry flagged
+`"reference": true`, naming its game, track and car, and carrying
+the label of its standard and its source. Reference data is the
+games' own standards, never the visitor's data, and no cross game
+reference best is computed from it.
+
 **Feed shape** (produced by `js/cartlink.js`, `buildFeed(store)`):
 
 ```json
@@ -233,6 +271,15 @@ visitor opens the CARTLINK feed view in the site or downloads it.
   "cars": [
     { "id": "gt7-mazda-787b", "gameId": "gran-turismo-7",
       "name": "Mazda 787B", "class": "Gr.1" }
+  ],
+  "referenceBests": [
+    { "reference": true, "id": "ref-gt7-s7-laguna-seca",
+      "gameId": "gran-turismo-7", "trackId": "laguna-seca",
+      "layout": null, "carId": null,
+      "carName": "Dallara SF19 Super Formula / Honda '19",
+      "kind": "lap", "timeMs": 66300, "time": "1:06.300",
+      "label": "Super Licence S-7 gold",
+      "source": "The game's Super Licence gold target, documented by …" }
   ],
   "timesSummary": [
     { "gameId": "gran-turismo-7", "trackId": "brands-hatch",
@@ -267,8 +314,10 @@ Notes:
   files up instead of the cached shell.
 - A visitor's times are stored in their own browser, so
   redeploying the site never touches anyone's record.
-- No public deployment is made until Johno approves one (the
-  spec's quality gate); this build is local and in its repository.
+- The site is deployed at
+  [trackrecords-iota.vercel.app](https://trackrecords-iota.vercel.app),
+  on Johno's approval of 21 Dec 2026; the Vercel project is
+  connected to the repository, so merges to `main` deploy.
 
 ## Files
 
@@ -276,13 +325,13 @@ Notes:
 | -------------------- | --------------------------------------------------- |
 | `index.html`         | The page shell: header, backup controls, script tags. |
 | `styles.css`         | All presentation.                                   |
-| `js/store.js`        | Data layer: the games, tracks and cars packs, pack validation, time parsing and formatting, the times store, personal bests and progression, the generated coverage register, backup/restore. Runs in the browser and under Node for tests. |
+| `js/store.js`        | Data layer: the games, tracks, cars and reference bests packs, pack validation, time parsing and formatting, the times store, personal bests and progression, the generated coverage register, backup/restore. Runs in the browser and under Node for tests. |
 | `js/cartlink.js`     | The CARTLINK feed builder.                          |
 | `js/app.js`          | The interface: home, tracks, track and game views, the record form, your times, the feed view. |
 | `metadata.json`      | Site identity, pack versions, CARTLINK adapter version. |
 | `manifest.webmanifest`, `sw.js` | Installability and offline shell.        |
-| `tests/run-tests.js` | Logic tests (pack schema and the malformed pack gate, time handling, personal bests, progression, cross game line up, backup round trip, feed shape). |
-| `tests/dom-test.js`  | A jsdom pass that drives the real page and the record form. |
+| `tests/run-tests.js` | Logic tests (pack schema and the malformed pack gate, time handling, personal bests, progression, cross game line up, backup round trip, feed shape, the reference bests pack and its separation from personal data). |
+| `tests/dom-test.js`  | A jsdom pass that drives the real page and the record form, including a reference best rendering labelled on a track page. |
 | `BUILD_NOTES.md`     | The seed's scope, its judgement calls, and what remains. |
 
 ## Tests
@@ -299,27 +348,33 @@ storage in milliseconds and display formatting against known cases
 including sub minute, sub hour, over hour and overnight spans;
 personal best selection per game, track, layout, car and kind; the
 same track across games comparison lining up without ranking; and
-the feed carrying the canonical track mapping. The DOM pass checks
-the home register, the track register, recording a time through the
-real form (with the layout picker appearing for a multi layout
-track), the personal best landing on the track page, and the feed
-view.
+the feed carrying the canonical track mapping. The reference bests
+pack is held to the same standard: it validates, a malformed entry
+fails, its times round trip through format and parse, and personal
+bests and the feed's times summary are proven unaffected by
+reference data. The DOM pass checks the home register, the track
+register, recording a time through the real form (with the layout
+picker appearing for a multi layout track), the personal best
+landing on the track page, a reference best rendering labelled on
+a track page and in its game view section, and the feed view.
 
 ## Status
 
-Foundation stage. Built locally and verified. Its GitHub
-repository (safetyblade/trackrecords) is being created through the
-owner's GitHub web route — the GitHub connector cannot create
-repositories — and this build lands there as the root commit; not
-publicly deployed, and no public claim is made for it until Johno
-approves one.
+Live. The repository is safetyblade/trackrecords and the site is
+deployed at
+[trackrecords-iota.vercel.app](https://trackrecords-iota.vercel.app),
+on Johno's approval of 21 Dec 2026.
 
-**Flagged addition, for Johno's eye — not built.** Johno's earlier
-direction for the time based plugins was a reference bests pack:
-curated known best times, with sources and dates, sitting beside
-the visitor's own bests. The TrackRecords spec as written does not
-cover it — its three reference packs are the games, tracks and cars
-packs — so it is recorded here rather than silently added. If
-Johno wants it, it lands as a fourth reference pack under its own
-schema version, with a source and a date on every entry and nothing
-presented as a ranking of the visitor against it.
+**Reference bests — built 21 Dec 2026.** Johno's earlier direction
+for the time based plugins was a reference bests pack: curated
+known best times, with sources, sitting beside the visitor's own
+bests. The TrackRecords spec as written did not cover it, so it was
+flagged here rather than silently added; Johno commissioned it on
+21 Dec 2026 ("Yes it needs reference best pack") and it has landed
+as a fourth reference pack under schema version 1, with a source on
+every entry and nothing presented as a ranking of the visitor
+against it. One deviation from the original flagging, recorded
+plainly: entries carry no date. A licence gold target or a staff
+ghost is a standing standard, not a time set on a day, so there is
+no honest date to put on one; the access date of each source is
+part of the sourcing record in BUILD_NOTES.md instead.

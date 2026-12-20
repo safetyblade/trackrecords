@@ -8,8 +8,11 @@
  * (entry parsing, storage in milliseconds, display formatting
  * across sub minute, sub hour, over hour and overnight spans,
  * personal best selection, progression, and the same track across
- * games comparison); backup round trip; and the CARTLINK feed
- * shape, including that no cross game best is ever computed.
+ * games comparison); backup round trip; the CARTLINK feed shape,
+ * including that no cross game best is ever computed; and the
+ * reference bests pack: it validates, a malformed entry fails, its
+ * times round trip through format and parse, and reference data
+ * never touches personal bests or the feed's times summary.
  */
 "use strict";
 
@@ -289,6 +292,122 @@ test("feed carries the packs with the canonical track mapping and the coverage r
   const gt7 = feed.games.find((g) => g.id === "gran-turismo-7");
   assert.strictEqual(gt7.trackCount, 12);
   assert.strictEqual(gt7.carCount, 7);
+});
+
+/* ---- Reference bests -------------------------------------------------- */
+
+test("the shipped reference bests pack validates clean against the packs", () => {
+  assert.deepStrictEqual(
+    storeModule.validateReferenceBests(
+      storeModule.REFERENCE_BESTS, storeModule.GAMES, storeModule.TRACKS, storeModule.CARS),
+    []
+  );
+});
+
+test("a malformed reference entry fails validation", () => {
+  const base = clone(storeModule.REFERENCE_BESTS[0]);
+  const problemsFor = (patch) =>
+    storeModule.validateReferenceBests(
+      [Object.assign({}, base, patch)],
+      storeModule.GAMES, storeModule.TRACKS, storeModule.CARS).join(" ");
+  assert.match(problemsFor({ gameId: "no-such-game" }), /game/);
+  assert.match(problemsFor({ trackId: "no-such-track" }), /track/);
+  /* Mario Kart 64 does not present Monza in the pack. */
+  assert.match(problemsFor({ gameId: "mario-kart-64" }), /does not present/);
+  assert.match(problemsFor({ carId: "mk64-mario" }), /does not belong/);
+  assert.match(problemsFor({ carId: "no-such-car" }), /car/);
+  assert.match(problemsFor({ carId: "mk8-standard-kart" }), /twice/);
+  assert.match(problemsFor({ kind: "time-trial" }), /kind/);
+  assert.match(problemsFor({ timeMs: 120000.5 }), /milliseconds/);
+  assert.match(problemsFor({ timeMs: 0 }), /milliseconds/);
+  assert.match(problemsFor({ label: "" }), /label/);
+  assert.match(problemsFor({ source: "" }), /source/);
+  /* A layout on a single layout presentation is malformed. */
+  assert.match(problemsFor({ layout: "GP" }), /single layout/);
+  /* And a duplicate id fails. */
+  const dup = storeModule.validateReferenceBests(
+    [base, base], storeModule.GAMES, storeModule.TRACKS, storeModule.CARS);
+  assert.ok(dup.some((p) => /Duplicate/.test(p)));
+});
+
+test("reference bests: coverage and spot checks", () => {
+  const store = storeModule.createStore(null);
+  assert.strictEqual(storeModule.REFERENCE_BESTS.length, 16);
+  const cov = storeModule._coverage();
+  assert.strictEqual(cov.referenceBests, 16);
+  assert.strictEqual(cov.referenceGames, 4);
+  assert.strictEqual(cov.referenceTracks, 14);
+  const byId = {};
+  storeModule.REFERENCE_BESTS.forEach((r) => { byId[r.id] = r; });
+  assert.strictEqual(byId["ref-gt7-s7-laguna-seca"].timeMs, 66300);
+  assert.strictEqual(byId["ref-gt4-s16-nurburgring-nordschleife"].timeMs, 427700);
+  assert.strictEqual(byId["ref-mk8dx-mario-circuit"].carId, "mk8-standard-kart");
+  assert.strictEqual(byId["ref-mk64-luigi-raceway"].carId, "mk64-luigi");
+  assert.strictEqual(byId["ref-mk64-royal-raceway"].timeMs, 158550);
+  /* Every reference time survives the site's own format and parse. */
+  storeModule.REFERENCE_BESTS.forEach((r) => {
+    assert.strictEqual(
+      storeModule.parseTime(storeModule.formatTime(r.timeMs)), r.timeMs, r.id);
+  });
+  /* Filters behave like the times filters. */
+  assert.strictEqual(store.listReferenceBests({ trackId: "trial-mountain" }).length, 2);
+  assert.strictEqual(store.listReferenceBests({ gameId: "gran-turismo-7" }).length, 5);
+  assert.strictEqual(store.listReferenceBests({ gameId: "gran-turismo-4" }).length, 5);
+  assert.strictEqual(store.listReferenceBests({ gameId: "mario-kart-8-deluxe" }).length, 4);
+  assert.strictEqual(store.listReferenceBests({ gameId: "mario-kart-64" }).length, 2);
+});
+
+test("reference data never touches personal bests", () => {
+  const storage = memoryStorage();
+  const store = storeModule.createStore(storage);
+  store.addTime({ gameId: "gran-turismo-7", trackId: "laguna-seca", layout: null,
+    carId: "gt7-mazda-787b", kind: "lap", timeMs: 85000, date: "2026-12-01",
+    assists: null, weather: null });
+  store.addTime({ gameId: "gran-turismo-7", trackId: "laguna-seca", layout: null,
+    carId: "gt7-mazda-787b", kind: "lap", timeMs: 84500, date: "2026-12-05",
+    assists: null, weather: null });
+  /* The GT7 reference at Laguna Seca is 1:06.300 — far faster than
+     anything recorded here. It must not become, or alter, the PB. */
+  const pb = store.personalBest(
+    "gran-turismo-7", "laguna-seca", null, "gt7-mazda-787b", "lap");
+  assert.strictEqual(pb.timeMs, 84500);
+  assert.strictEqual(store.listTimes().length, 2);
+  const bests = store.bestsByCar("gran-turismo-7", "laguna-seca", null, "lap");
+  assert.strictEqual(bests.length, 1);
+  assert.strictEqual(bests[0].timeMs, 84500);
+  assert.deepStrictEqual(
+    store.progression(
+      "gran-turismo-7", "laguna-seca", null, "gt7-mazda-787b", "lap")
+      .map((p) => p.timeMs),
+    [85000, 84500]);
+  /* The stored record holds only the visitor's two times. */
+  assert.strictEqual(
+    JSON.parse(storage.getItem("trackrecords:v1")).times.length, 2);
+});
+
+test("the feed carries the reference bests flagged as reference data, apart from the times summary", () => {
+  const store = storeModule.createStore(memoryStorage());
+  store.addTime({ gameId: "gran-turismo-7", trackId: "laguna-seca", layout: null,
+    carId: "gt7-mazda-787b", kind: "lap", timeMs: 84500, date: "2026-12-05",
+    assists: null, weather: null });
+  const feed = cartlink.buildFeed(store, new Date("2026-12-21T00:00:00Z"));
+  assert.strictEqual(feed.referenceBests.length, 16);
+  feed.referenceBests.forEach((r) => {
+    assert.strictEqual(r.reference, true);
+    assert.ok(r.label && r.source, r.id);
+    assert.strictEqual(storeModule.parseTime(r.time), r.timeMs, r.id);
+  });
+  const s7 = feed.referenceBests.find((r) => r.id === "ref-gt7-s7-laguna-seca");
+  assert.strictEqual(s7.time, "1:06.300");
+  assert.strictEqual(s7.carName, "Dallara SF19 Super Formula / Honda '19");
+  const mk8 = feed.referenceBests.find((r) => r.id === "ref-mk8dx-mario-circuit");
+  assert.strictEqual(mk8.carName, "Standard Kart");
+  /* The times summary still holds only the visitor's own best. */
+  assert.strictEqual(feed.timesSummary.length, 1);
+  assert.strictEqual(feed.timesSummary[0].personalBests.length, 1);
+  assert.strictEqual(feed.timesSummary[0].personalBests[0].timeMs, 84500);
+  /* Coverage in the feed counts the reference pack too. */
+  assert.strictEqual(feed.coverage.referenceBests, 16);
 });
 
 console.log("\n" + passed + " tests passed");

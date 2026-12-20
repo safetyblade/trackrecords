@@ -167,6 +167,10 @@
       " tracks (" + cov.realTracks + " real circuits, " +
       cov.sharedRealTracks.length + " of them shared across games) and " +
       cov.cars + " cars in the packs.</p>" +
+      '<p class="meta">The packs also carry ' + cov.referenceBests +
+      " reference bests — the games' own gold targets and staff ghosts, " +
+      "each with its source — across " + cov.referenceGames +
+      " games and " + cov.referenceTracks + " tracks.</p>" +
       '<p><a class="btn" href="#/record">Record a time</a></p>' +
       '<div class="checker" aria-hidden="true"></div>' +
       "</section>";
@@ -218,6 +222,13 @@
       "from different games are shown side by side as your record, " +
       "never ranked against each other — each one names its game " +
       "and its car.</p>";
+    if (store.listReferenceBests({ trackId: track.id }).length) {
+      html += "<p>Where a game sets its own standard on this track — " +
+        "a licence gold target, a staff ghost — it is shown under that " +
+        "game, labelled Reference, beside your times. Reference bests " +
+        "are the games' standards, never merged into your personal " +
+        "bests, and no cross game reference best exists.</p>";
+    }
 
     track.presentations.forEach(function (p) {
       var game = store.gameById(p.gameId);
@@ -244,6 +255,17 @@
           }
         });
       });
+      /* The game's own standards on this track, labelled Reference:
+         shown beside the visitor's times, never inside them. */
+      store.listReferenceBests({ gameId: p.gameId, trackId: track.id })
+        .forEach(function (r) {
+          var car = r.carId ? carName(r.carId) : r.carName;
+          html += '<p class="ref-line"><span class="ref-badge">Reference</span> ' +
+            esc(r.label) + (r.layout ? ", " + esc(r.layout) : "") +
+            ", " + r.kind + ": " + esc(car) + ' <span class="time-value">' +
+            esc(S.formatTime(r.timeMs)) + "</span> " +
+            '<span class="meta">' + esc(r.source) + "</span></p>";
+        });
       html += timesTable(times.slice().reverse(), {});
       html += "</section>";
     });
@@ -287,6 +309,30 @@
         (c.class ? ' <span class="meta">· ' + esc(c.class) + "</span>" : "") + "</li>";
     });
     html += "</ul></section>";
+
+    /* The game's own benchmark standards, in their own section:
+       reference data, never part of the visitor's times. */
+    var refs = store.listReferenceBests({ gameId: gameId });
+    if (refs.length) {
+      html += "<section><h2>Reference bests in this game</h2>" +
+        "<p>The game's own benchmark standards — licence gold targets " +
+        "and staff ghosts — each with its source. They are reference " +
+        "data: shown beside your times, never merged into your " +
+        "personal bests.</p>" +
+        '<table class="times"><thead><tr><th>Track</th><th>Standard</th>' +
+        "<th>Car</th><th>Kind</th><th>Time</th><th>Source</th></tr></thead><tbody>";
+      refs.forEach(function (r) {
+        var p = store.presentationFor(r.trackId, gameId);
+        var car = r.carId ? carName(r.carId) : r.carName;
+        html += "<tr><td>" + esc(p ? p.name : trackName(r.trackId)) + "</td>" +
+          "<td>" + esc(r.label) + "</td>" +
+          "<td>" + esc(car) + "</td>" +
+          "<td>" + (r.kind === "lap" ? "Lap" : "Race") + "</td>" +
+          '<td class="time-value">' + esc(S.formatTime(r.timeMs)) + "</td>" +
+          '<td class="meta">' + esc(r.source) + "</td></tr>";
+      });
+      html += "</tbody></table></section>";
+    }
 
     html += "<section><h2>Your times in this game</h2>";
     var mine = store.listTimes({ gameId: gameId });
@@ -440,7 +486,9 @@
       "<p>This is the data TrackRecords exposes for CARTDECK, built " +
       "in your browser from the packs and your own times: game, " +
       "track and car identities with the canonical track mapping, " +
-      "and a summary of your times with your personal bests per " +
+      "the reference bests pack — the games' own standards, each " +
+      "entry flagged as reference data with its source — and a " +
+      "summary of your times with your personal bests per " +
       "track. Every best in the summary names its game and car; no " +
       "cross game best is computed, because times from different " +
       "games are not directly competitive. The feed exists only " +

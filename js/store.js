@@ -20,6 +20,18 @@
  *          class is the class the game itself states, or null where
  *          the game states none. A field no source states is null,
  *          never guessed.
+ *        reference bests pack { id, gameId, trackId, layout, carId,
+ *          carName, kind, timeMs, label, source }
+ *          the games' own benchmark standards — licence gold targets
+ *          and staff ghosts — curated with a named source on every
+ *          entry. carId links the entry to the cars pack where the
+ *          standard's car is in it; where it is not, carName carries
+ *          the car's name as the source states it, and carId is
+ *          null. Reference bests are shown beside the visitor's own
+ *          times, never merged into them: no personal best is ever
+ *          computed from them, and no cross game reference best
+ *          exists, for the same reason no cross game personal best
+ *          does.
  *   2. The visitor's personal times pack — held locally in the
  *      browser (localStorage, key "trackrecords:v1") and exportable
  *      as a versioned JSON backup:
@@ -352,6 +364,68 @@
   ];
 
   /* ------------------------------------------------------------------
+   * Reference bests pack — schema version 1.
+   *   id      unique id
+   *   gameId  a game in the games pack
+   *   trackId a track in the tracks pack, which that game must present
+   *   layout  a layout that game offers for that track; null where it
+   *           offers a single layout (the same rule as a time)
+   *   carId   a car in the cars pack belonging to that game, or null
+   *           where the standard's car is not in the cars pack
+   *   carName the standard's car as its source names it, used where
+   *           carId is null; null where carId carries the car
+   *   kind    "lap" or "race", on the same terms as a time: a licence
+   *           gold is a lap; a Mario Kart staff ghost is the game's
+   *           full course time trial distance, a race
+   *   timeMs  the standard in whole milliseconds, never a string
+   *   label   the standard's name (the licence test, the ghost)
+   *   source  where the standard is documented; every entry carries
+   *           one, and a combination with no documented standard is
+   *           absent rather than estimated
+   *
+   * The sourcing standard: an entry exists only where a real,
+   * published standard exists for that game, track and car — a
+   * game's own licence or event gold target preferred, a documented
+   * staff ghost next. Segment tests are not laps and are never
+   * recorded as one. Curated 21 Dec 2026; see BUILD_NOTES.md for the
+   * coverage, the per game notes and what was left out and why.
+   * ------------------------------------------------------------------ */
+  var REFERENCE_BESTS = [
+    /* Gran Turismo 7 — Super Licence gold targets. All ten S tests
+       are one lap time attacks; the five below are the ones on
+       tracks this pack presents for GT7. GT7 has readjusted its
+       licence targets in game updates; these are the current
+       targets the source records. */
+    { id: "ref-gt7-s2-monza", gameId: "gran-turismo-7", trackId: "monza", layout: null, carId: null, carName: "Ferrari F50 '95", kind: "lap", timeMs: 120000, label: "Super Licence S-2 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT7_S-License), accessed 21 Dec 2026; the current target, after the game's readjustments." },
+    { id: "ref-gt7-s7-laguna-seca", gameId: "gran-turismo-7", trackId: "laguna-seca", layout: null, carId: null, carName: "Dallara SF19 Super Formula / Honda '19", kind: "lap", timeMs: 66300, label: "Super Licence S-7 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT7_S-License), accessed 21 Dec 2026; the current target, after the game's readjustments." },
+    { id: "ref-gt7-s10-spa-francorchamps", gameId: "gran-turismo-7", trackId: "spa-francorchamps", layout: null, carId: null, carName: "Porsche 917K '70", kind: "lap", timeMs: 145600, label: "Super Licence S-10 gold (wet)", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT7_S-License), accessed 21 Dec 2026; the current target, after the game's readjustments. The test is run in the wet." },
+    { id: "ref-gt7-s6-trial-mountain", gameId: "gran-turismo-7", trackId: "trial-mountain", layout: null, carId: null, carName: "Ford Shelby GT350R '16", kind: "lap", timeMs: 130500, label: "Super Licence S-6 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT7_S-License), accessed 21 Dec 2026; the current target, after the game's readjustments." },
+    { id: "ref-gt7-s9-deep-forest", gameId: "gran-turismo-7", trackId: "deep-forest", layout: null, carId: null, carName: "Nissan GT-R GT500 '08", kind: "lap", timeMs: 82700, label: "Super Licence S-9 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT7_S-License), accessed 21 Dec 2026; the current target, after the game's readjustments." },
+    /* Gran Turismo 4 — Super Licence gold targets. All sixteen S
+       tests are one lap time trials; the five below are the ones on
+       tracks this pack presents for GT4, international versions.
+       (S-3 runs at Special Stage Route 5, which the tracks pack
+       presents only for Gran Turismo and Gran Turismo 2, so GT4's
+       S-3 standard is not a combination this site covers.) */
+    { id: "ref-gt4-s16-nurburgring-nordschleife", gameId: "gran-turismo-4", trackId: "nurburgring-nordschleife", layout: null, carId: null, carName: "AMG Mercedes 190 E 2.5 - 16 Evolution II Touring Car '92", kind: "lap", timeMs: 427700, label: "Super Licence S-16 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT4_S-License), accessed 21 Dec 2026; international version." },
+    { id: "ref-gt4-s15-circuit-de-la-sarthe", gameId: "gran-turismo-4", trackId: "circuit-de-la-sarthe", layout: null, carId: null, carName: "Bentley Speed 8 '03", kind: "lap", timeMs: 200000, label: "Super Licence S-15 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT4_S-License), accessed 21 Dec 2026; international version." },
+    { id: "ref-gt4-s12-suzuka", gameId: "gran-turismo-4", trackId: "suzuka", layout: null, carId: null, carName: "Nissan MOTUL PITWORK Z '04", kind: "lap", timeMs: 115919, label: "Super Licence S-12 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT4_S-License), accessed 21 Dec 2026; international version." },
+    { id: "ref-gt4-s13-sonoma", gameId: "gran-turismo-4", trackId: "sonoma", layout: null, carId: null, carName: "Audi R8 Race Car '01", kind: "lap", timeMs: 76120, label: "Super Licence S-13 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT4_S-License), accessed 21 Dec 2026; international version. The test runs at Infineon Raceway, the game's name for Sonoma." },
+    { id: "ref-gt4-s7-trial-mountain", gameId: "gran-turismo-4", trackId: "trial-mountain", layout: null, carId: null, carName: "Mercedes-Benz SLR McLaren '03", kind: "lap", timeMs: 90500, label: "Super Licence S-7 gold", source: "The game's Super Licence gold target, documented by the Gran Turismo Wiki (gran-turismo.fandom.com/wiki/GT4_S-License), accessed 21 Dec 2026; international version." },
+    /* Mario Kart 8 Deluxe — 150cc staff ghosts: the game's own
+       recorded times over the full course time trial distance. */
+    { id: "ref-mk8dx-mario-circuit", gameId: "mario-kart-8-deluxe", trackId: "mario-circuit-mk8", layout: null, carId: "mk8-standard-kart", carName: null, kind: "race", timeMs: 128501, label: "Staff ghost (150cc)", source: "The game's 150cc staff ghost (Nin★Sho, Mario, Standard Kart / Standard / Super Glider), documented by the Mario Wiki's Mario Kart 8 Deluxe staff ghost statistics (mario.fandom.com), accessed 21 Dec 2026." },
+    { id: "ref-mk8dx-toads-turnpike", gameId: "mario-kart-8-deluxe", trackId: "toads-turnpike", layout: null, carId: null, carName: "Standard Bike", kind: "race", timeMs: 128966, label: "Staff ghost (150cc)", source: "The game's 150cc staff ghost (Nin★Alice, Toad, Standard Bike / Standard / Parachute), documented by the Mario Wiki's Mario Kart 8 Deluxe staff ghost statistics (mario.fandom.com), accessed 21 Dec 2026." },
+    { id: "ref-mk8dx-royal-raceway", gameId: "mario-kart-8-deluxe", trackId: "royal-raceway", layout: null, carId: null, carName: "Prancer", kind: "race", timeMs: 138307, label: "Staff ghost (150cc)", source: "The game's 150cc staff ghost (Nin★Skip, Peach, Prancer / Wood / Peach Parasol), documented by the Mario Wiki's Mario Kart 8 Deluxe staff ghost statistics (mario.fandom.com), accessed 21 Dec 2026." },
+    { id: "ref-mk8dx-rainbow-road-n64", gameId: "mario-kart-8-deluxe", trackId: "rainbow-road-n64", layout: null, carId: null, carName: "Standard ATV", kind: "race", timeMs: 93981, label: "Staff ghost (150cc)", source: "The game's 150cc staff ghost (Nin★Leonel, Metal Mario, Standard ATV / Monster / Super Glider), documented by the Mario Wiki's Mario Kart 8 Deluxe staff ghost statistics (mario.fandom.com), accessed 21 Dec 2026." },
+    /* Mario Kart 64 — staff ghosts. The game carries only three;
+       two are on tracks this pack presents. The times are the
+       ghosts' own recorded times, not the times that unlock them. */
+    { id: "ref-mk64-luigi-raceway", gameId: "mario-kart-64", trackId: "luigi-raceway", layout: null, carId: "mk64-luigi", carName: null, kind: "race", timeMs: 108370, label: "Staff ghost", source: "The game's staff ghost (Luigi), documented by the Super Mario Wiki's Luigi Raceway article (mariowiki.com), accessed 21 Dec 2026." },
+    { id: "ref-mk64-royal-raceway", gameId: "mario-kart-64", trackId: "royal-raceway", layout: null, carId: "mk64-peach", carName: null, kind: "race", timeMs: 158550, label: "Staff ghost", source: "The game's staff ghost (Princess Peach), documented by the Super Mario Wiki's Royal Raceway article (mariowiki.com), accessed 21 Dec 2026." }
+  ];
+
+  /* ------------------------------------------------------------------
    * Time handling. Times are stored as whole milliseconds, always.
    * Display is derived from the stored number, never the reverse.
    * ------------------------------------------------------------------ */
@@ -519,6 +593,82 @@
     return problems;
   }
 
+  /*
+   * Validate the reference bests pack against the games, tracks and
+   * cars packs. A reference best obeys the same identity rules as a
+   * time — the game must present the track, the layout must be one
+   * the game offers (or null), a linked car must belong to the
+   * game — and carries two rules of its own: the car is named once,
+   * by carId or by carName, never both; and every entry names its
+   * standard and its source, because an unsourced benchmark is an
+   * estimate, and estimates are not recorded. Returns a list of
+   * problems; an empty list means the pack is well formed.
+   */
+  function validateReferenceBests(references, games, tracks, cars) {
+    var problems = [];
+    if (!Array.isArray(references)) return ["The reference bests pack is not a list."];
+    var gameIds = {};
+    games.forEach(function (g) { gameIds[g.id] = true; });
+    var trackByIdMap = {};
+    tracks.forEach(function (t) { trackByIdMap[t.id] = t; });
+    var carByIdMap = {};
+    cars.forEach(function (c) { carByIdMap[c.id] = c; });
+
+    var refIds = {};
+    references.forEach(function (r, i) {
+      var where = "referenceBests[" + i + "]";
+      if (!r || typeof r.id !== "string" || !r.id) problems.push(where + " has no id.");
+      else if (refIds[r.id]) problems.push("Duplicate reference best id " + r.id + ".");
+      else refIds[r.id] = true;
+
+      var gameKnown = !!r && !!gameIds[r.gameId];
+      if (!gameKnown) problems.push(where + " names a game that is not in the games pack.");
+      var track = r ? trackByIdMap[r.trackId] : null;
+      if (!track) {
+        problems.push(where + " names a track that is not in the tracks pack.");
+      } else if (gameKnown) {
+        var pres = null;
+        track.presentations.forEach(function (p) { if (p.gameId === r.gameId) pres = p; });
+        if (!pres) {
+          problems.push(where + ": that game does not present that track.");
+        } else if (pres.layouts.length) {
+          if (r.layout === null || pres.layouts.indexOf(r.layout) === -1) {
+            problems.push(where + ": that layout is not one this game offers for this track.");
+          }
+        } else if (r.layout !== null) {
+          problems.push(where + ": this game presents this track in a single layout; the layout must be null.");
+        }
+      }
+      if (r && r.carId !== null && r.carId !== undefined) {
+        var car = carByIdMap[r.carId];
+        if (!car) problems.push(where + " names a car that is not in the cars pack.");
+        else if (gameKnown && car.gameId !== r.gameId) {
+          problems.push(where + ": that car does not belong to that game.");
+        }
+        if (r.carName !== null && r.carName !== undefined) {
+          problems.push(where + " names its car twice: carId and carName are alternatives.");
+        }
+      } else if (r && !(r.carName === null ||
+          (typeof r.carName === "string" && r.carName.length > 0))) {
+        problems.push(where + " carName must be a string or null.");
+      }
+      if (!r || (r.kind !== "lap" && r.kind !== "race")) {
+        problems.push(where + " kind must be lap or race.");
+      }
+      if (!r || !Number.isInteger(r.timeMs) || !(r.timeMs > 0)) {
+        problems.push(where + " time must be a positive whole number of milliseconds.");
+      }
+      if (!r || typeof r.label !== "string" || !r.label) {
+        problems.push(where + " has no label naming its standard.");
+      }
+      if (!r || typeof r.source !== "string" || !r.source) {
+        problems.push(where + " has no source; an unsourced reference best is not recorded.");
+      }
+    });
+
+    return problems;
+  }
+
   /* ------------------------------------------------------------------
    * Lookups over the packs.
    * ------------------------------------------------------------------ */
@@ -571,6 +721,12 @@
       .filter(function (t) { return t.presentations.length > 1; })
       .map(function (t) { return { trackId: t.id, gameCount: t.presentations.length }; })
       .sort(function (a, b) { return b.gameCount - a.gameCount; });
+    var refGames = {};
+    var refTracks = {};
+    REFERENCE_BESTS.forEach(function (r) {
+      refGames[r.gameId] = true;
+      refTracks[r.trackId] = true;
+    });
     return {
       games: GAMES.length,
       tracks: TRACKS.length,
@@ -579,7 +735,10 @@
       sharedRealTracks: sharedRealTracks,
       cars: CARS.length,
       tracksPerGame: tracksPerGame,
-      carsPerGame: carsPerGame
+      carsPerGame: carsPerGame,
+      referenceBests: REFERENCE_BESTS.length,
+      referenceGames: Object.keys(refGames).length,
+      referenceTracks: Object.keys(refTracks).length
     };
   }
 
@@ -715,6 +874,28 @@
       gamesForTrack: function (trackId) { return clone(gamesForTrack(trackId)); },
       carsForGame: function (gameId) { return clone(carsForGame(gameId)); },
       coverage: coverage,
+
+      /*
+       * The reference bests pack, read only. References are shipped
+       * data, never the visitor's: nothing here writes to them, and
+       * no personal best is ever computed from them. Returned in
+       * pack order, filtered the way times are filtered.
+       */
+      listReferenceBests: function (filter) {
+        var refs = REFERENCE_BESTS;
+        if (filter) {
+          refs = refs.filter(function (r) {
+            if (filter.gameId && r.gameId !== filter.gameId) return false;
+            if (filter.trackId && r.trackId !== filter.trackId) return false;
+            if (filter.carId && r.carId !== filter.carId) return false;
+            if (filter.kind && r.kind !== filter.kind) return false;
+            if (Object.prototype.hasOwnProperty.call(filter, "layout") &&
+                r.layout !== filter.layout) return false;
+            return true;
+          });
+        }
+        return clone(refs);
+      },
 
       /* Times */
       listTimes: function (filter) {
@@ -853,10 +1034,12 @@
     GAMES: GAMES,
     TRACKS: TRACKS,
     CARS: CARS,
+    REFERENCE_BESTS: REFERENCE_BESTS,
     formatTime: formatTime,
     formatDelta: formatDelta,
     parseTime: parseTime,
     validatePacks: validatePacks,
+    validateReferenceBests: validateReferenceBests,
     validateTime: validateTime,
     createStore: createStore,
     _coverage: coverage

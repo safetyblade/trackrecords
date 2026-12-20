@@ -2,7 +2,7 @@
    Caches the app shell so the site works offline after the first load.
    The visitor's data never passes through here; it lives in
    localStorage and is only ever read by the page itself. */
-var CACHE = "trackrecords-v1";
+var CACHE = "trackrecords-v2";
 var SHELL = [
   "./",
   "./index.html",
