@@ -7,7 +7,11 @@
  * canonical track mapping (one track record per circuit, with each
  * game's presentation of it), and the cars pack — so a time is
  * always read against the circuit identity it belongs to, whichever
- * game it was set in.
+ * game it was set in. It also publishes the reference bests pack:
+ * the games' own benchmark standards, each entry flagged
+ * "reference": true and carrying its label and source, in its own
+ * section — reference data, never the visitor's data, and never
+ * folded into the times summary.
  *
  * Because the visitor asks for it here, the feed also carries a
  * times summary: per game, track, layout and kind, the visitor's
@@ -54,6 +58,32 @@
 
     var cars = store.listCars().map(function (c) {
       return { id: c.id, gameId: c.gameId, name: c.name, class: c.class };
+    });
+
+    /*
+     * The reference bests: the games' own standards, published as
+     * reference data in their own section. Every entry is flagged
+     * reference: true, names its game, track and car, and carries
+     * the label of its standard and its source. They are not the
+     * visitor's times, they never enter the times summary below,
+     * and no cross game reference best is computed from them.
+     */
+    var referenceBests = store.listReferenceBests().map(function (r) {
+      var car = r.carId ? store.carById(r.carId) : null;
+      return {
+        reference: true,
+        id: r.id,
+        gameId: r.gameId,
+        trackId: r.trackId,
+        layout: r.layout,
+        carId: r.carId,
+        carName: car ? car.name : r.carName,
+        kind: r.kind,
+        timeMs: r.timeMs,
+        time: store.formatTime ? store.formatTime(r.timeMs) : null,
+        label: r.label,
+        source: r.source
+      };
     });
 
     /*
@@ -109,6 +139,7 @@
       games: games,
       tracks: tracks,
       cars: cars,
+      referenceBests: referenceBests,
       timesSummary: timesSummary
     };
   }

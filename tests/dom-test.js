@@ -51,6 +51,8 @@ async function main() {
   assert.ok(main.textContent.includes("Gran Turismo 7"), "home lists pack games");
   assert.ok(main.textContent.includes("WeatherTech Raceway Laguna Seca"),
     "home shows the shared real tracks");
+  assert.ok(main.textContent.includes("16 reference bests"),
+    "home counts the reference bests pack");
   ok("home renders the coverage register, games and shared tracks");
 
   window.location.hash = "#/tracks";
@@ -109,6 +111,31 @@ async function main() {
     "the cross game line up carries its honesty note");
   ok("a shared real track lines its games up without ranking them");
 
+  /* The GT7 Super Licence gold at Laguna Seca renders on the track
+     page, labelled Reference, with its source — and stays out of
+     the personal bests. */
+  const refLine = main.querySelector(".ref-line");
+  assert.ok(refLine, "a reference best renders on the track page");
+  assert.ok(refLine.querySelector(".ref-badge"), "the reference best carries its badge");
+  assert.ok(refLine.textContent.includes("Super Licence S-7 gold"),
+    "the reference best names its standard");
+  assert.ok(refLine.textContent.includes("1:06.300"), "the reference best shows its time");
+  assert.ok(refLine.textContent.includes("Gran Turismo Wiki"),
+    "the reference best names its source");
+  assert.ok(!main.textContent.includes("Personal bests, lap"),
+    "no personal best is computed from reference data");
+  ok("a reference best renders labelled on a track page, apart from personal bests");
+
+  /* The game view carries the game's reference bests in their own
+     section. */
+  window.location.hash = "#/game/gran-turismo-7";
+  await tick(window);
+  assert.ok(main.textContent.includes("Reference bests in this game"),
+    "game view has a reference bests section");
+  assert.ok(main.textContent.includes("Super Licence S-2 gold"),
+    "game view lists the game's standards");
+  ok("game view shows the reference bests in their own section");
+
   window.location.hash = "#/feed";
   await tick(window);
   const feed = JSON.parse(main.querySelector(".feed").textContent);
@@ -119,6 +146,12 @@ async function main() {
   assert.strictEqual(row.gameId, "gran-turismo-7");
   assert.strictEqual(row.personalBests[0].carName, "Mazda 787B");
   assert.strictEqual(row.personalBests[0].timeMs, 102350);
+  assert.strictEqual(feed.referenceBests.length, 16,
+    "the feed carries the reference bests pack");
+  assert.ok(feed.referenceBests.every((r) => r.reference === true),
+    "every feed reference best is flagged as reference data");
+  assert.ok(feed.referenceBests.every((r) => r.source),
+    "every feed reference best carries its source");
   ok("CARTLINK feed view builds the feed in the browser, bests naming game and car");
 
   console.log("\n" + passed + " DOM checks passed");
