@@ -225,6 +225,12 @@ for (const t of tracks) {
       : byId(t.presentations[0].gameId).styleTags[0];
   for (const p of t.presentations) {
     p.source = byId(p.gameId).sources[0];
+    if (
+      p.gameId === "f1-25" &&
+      ["silverstone", "zandvoort", "spielberg"].includes(t.id)
+    ) {
+      p.layouts = ["Standard", "Reverse"];
+    }
     p.direction = null;
     p.sectors = null;
     p.corners = [];
@@ -314,7 +320,64 @@ for (const g of games) {
         ? "Codemasters"
         : null;
   g.publisher = null;
-  g.guide =
+  // Selected credits and modes from the title references, qualified where ports differ.
+  const detail = {
+    "gran-turismo-2": [
+      "Polyphony Digital",
+      "Sony Computer Entertainment",
+      "Arcade",
+      "Simulation",
+    ],
+    gt5: ["Polyphony Digital", "Sony Computer Entertainment"],
+    "assetto-corsa": [
+      "Kunos Simulazioni",
+      "Kunos Simulazioni (PC), 505 Games (console)",
+    ],
+    "daytona-usa": ["Sega AM2", "Sega"],
+    segarally: ["Sega AM3", "Sega", "Championship", "Time Attack"],
+    fh: ["Playground Games", "Microsoft Studios"],
+    "f1-23": ["Codemasters", "EA Sports", "F1 World", "Braking Point"],
+    "f1-24": ["Codemasters", "EA Sports", "Career"],
+    "f1-25": [
+      "Codemasters",
+      "EA Sports",
+      "Grand Prix",
+      "Time Trial",
+      "Multiplayer",
+      "Career",
+    ],
+    fz: ["Nintendo EAD", "Nintendo", "Grand Prix", "Practice"],
+    fzgx: [
+      "Amusement Vision",
+      "Nintendo",
+      "Grand Prix",
+      "Time Attack",
+      "Story",
+    ],
+    wo2048: [
+      "Studio Liverpool",
+      "Sony Computer Entertainment",
+      "Time Trial",
+      "Speed Lap",
+    ],
+    dkr: ["Rare", "Rare (N64)"],
+    ctr: [
+      "Naughty Dog",
+      "Sony Computer Entertainment",
+      "Adventure",
+      "Time Trial",
+      "Arcade",
+      "Versus",
+      "Battle",
+    ],
+    dirt3: ["Codemasters Southam", "Codemasters", "Career"],
+  }[g.id];
+  if (detail) [g.developer, g.publisher, ...g.modes] = detail;
+  if (g.id === "f1-25")
+    g.guide =
+      "Treat reverse layouts as new circuits. Rebuild brake references from low speed and log sectors independently. Silverstone, Zandvoort and Spielberg have reverse layouts.";
+
+  g.guide ||=
     guides[g.franchise] ||
     guides[g.styleTags[0]] ||
     guides[g.styleTags[0] === "kart" ? "Kart" : "Circuit"];
@@ -430,7 +493,7 @@ for (const [label, items, filter] of [
     report +=
       "|" +
       [
-        platforms[k] || k,
+        (platforms[k] || k).replace("|", "&#124;"),
         ...count(gs),
         gs.filter((g) => g.trackIds.length && g.carIds.length).length,
       ].join("|") +
@@ -455,4 +518,15 @@ for (const g of games)
       data.referenceBests.filter((b) => b.gameId === g.id).length,
     ].join("|") +
     "|\n";
+report +=
+  "\n## Evidence and gaps\n\nEvery entry has a discipline drill. Manual tools are available for every game. Diagrams require real geometry. Credits, modes and platform-specific rules remain partial. The diagrams show geographic references and do not establish the layout used in a particular game.\n\n";
+for (const t of tracks.filter((t) => t.map))
+  report +=
+    "* [" +
+    t.canonicalName +
+    "](" +
+    t.map.source +
+    ") · " +
+    t.map.meters +
+    " m\n";
 fs.writeFileSync("Coverage.md", report);

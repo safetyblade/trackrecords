@@ -43,7 +43,7 @@
 |Nintendo Switch|1|19|5|1|
 |Xbox One|13|76|25|7|
 |PlayStation 5|3|52|14|3|
-|Xbox Series X|S|1|19|5|1|
+|Xbox Series X&#124;S|1|19|5|1|
 
 |Franchise|Games|Presentations|Vehicles|Basic|
 |---|---:|---:|---:|---:|
@@ -262,3 +262,32 @@
 |[Sonic & All-Stars Racing Transformed](https://en.wikipedia.org/wiki/Sonic_%26_All-Stars_Racing_Transformed)|wiiu, xbox360, ps3, vita, pc|0|0|0|0|
 |[Neo Drift Out: New Technology](https://en.wikipedia.org/wiki/Neo_Drift_Out:_New_Technology)|arcade|0|3|0|0|
 |[CTGP Revolution](https://www.chadsoft.co.uk/)|wii|0|0|0|0|
+
+## Evidence and gaps
+
+Every entry has a discipline drill. Manual tools are available for every game. Diagrams require real geometry. Credits, modes and platform-specific rules remain partial. The diagrams show geographic references and do not establish the layout used in a particular game.
+
+* [Circuit de Spa-Francorchamps](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/be-1925.geojson) · 7004 m
+* [Autodromo Nazionale Monza](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/it-1922.geojson) · 5793 m
+* [Suzuka Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/jp-1962.geojson) · 5807 m
+* [Silverstone Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/gb-1948.geojson) · 5891 m
+* [Circuit de Monaco](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/mc-1929.geojson) · 3337 m
+* [Albert Park Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/au-1953.geojson) · 5278 m
+* [Circuit de Barcelona-Catalunya](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/es-1991.geojson) · 4655 m
+* [Circuit Gilles-Villeneuve](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/ca-1978.geojson) · 4361 m
+* [Hungaroring](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/hu-1986.geojson) · 4381 m
+* [Autódromo José Carlos Pace - Interlagos](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/br-1940.geojson) · 4309 m
+* [Marina Bay Street Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/sg-2008.geojson) · 4928 m
+* [Yas Marina Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/ae-2009.geojson) · 5281 m
+* [Bahrain International Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/bh-2002.geojson) · 5412 m
+* [Circuit of the Americas](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/us-2012.geojson) · 5514 m
+* [Red Bull Ring](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/at-1969.geojson) · 4318 m
+* [Circuit Zandvoort](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/nl-1948.geojson) · 4259 m
+* [Baku City Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/az-2016.geojson) · 6003 m
+* [Autódromo Hermanos Rodríguez](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/mx-1962.geojson) · 4304 m
+* [Autodromo Enzo e Dino Ferrari](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/it-1953.geojson) · 4909 m
+* [Sepang International Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/my-1999.geojson) · 5543 m
+* [Shanghai International Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/cn-2004.geojson) · 5451 m
+* [Miami International Autodrome](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/us-2022.geojson) · 5412 m
+* [Las Vegas Street Circuit](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/us-2023.geojson) · 6201 m
+* [Autodromo Internazionale del Mugello](https://github.com/bacinger/f1-circuits/blob/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/it-1914.geojson) · 5245 m
