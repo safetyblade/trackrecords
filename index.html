@@ -1,51 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrackRecords — your times on every track, in every racing game you play</title>
-<meta name="description" content="One record of your lap and race times across the racing games you play: per track, per car, with personal bests, and the same real track lined up across the games that share it.">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e1a16">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="#/">
-      <span class="brand-mark" aria-hidden="true">⏱</span>
-      <span class="brand-text">TRACK<em>RECORDS</em></span>
-    </a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="#/" data-nav="games">Games</a>
-      <a href="#/tracks" data-nav="tracks">Tracks</a>
-      <a href="#/record" data-nav="record">Record a time</a>
-      <a href="#/times" data-nav="times">Your times</a>
-      <a href="#/feed" data-nav="feed">CARTLINK feed</a>
-    </nav>
-    <div class="header-actions">
-      <button type="button" id="export-btn" class="btn btn-ghost">Export backup</button>
-      <label class="btn btn-ghost file-btn">
-        Import backup
-        <input type="file" id="import-input" accept="application/json,.json" hidden>
-      </label>
-    </div>
-  </div>
-</header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrackRecords — by Possibly So</title>
+    <meta
+      name="description"
+      content="One record of your lap and race times across the racing games you play: per track, per car, with personal bests, and the same real track lined up across the games that share it."
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#101114" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#/">
+          <span class="brand-mark" aria-hidden="true"
+            ><img src="art/192.png" width="42" alt=""
+          /></span>
+          <span class="brand-text"
+            >TRACK<em>RECORDS</em><small>by Possibly So</small></span
+          >
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="#/" data-nav="">Discover</a
+          ><a href="#/games" data-nav="games">Games</a
+          ><a href="#/tracks" data-nav="tracks">Circuits</a
+          ><a href="#/garage" data-nav="garage">Garage</a
+          ><a href="#/record" data-nav="record">Time Trials</a
+          ><a href="#/engine" data-nav="engine">Race Engineer</a
+          ><a href="#/challenges" data-nav="challenges">Challenges</a
+          ><a href="#/times" data-nav="times">My Records</a>
+        </nav>
+      </div>
+    </header>
 
-<main class="wrap" id="app" tabindex="-1"></main>
+    <main class="wrap" id="app" tabindex="-1"></main>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <p>Your times live in this browser and nowhere else. Export a backup to keep them safe or move them.</p>
-    <p class="footer-meta">TrackRecords · a Possibly So foundation for the racing game style · data exposed for CARTDECK via CARTLINK</p>
-  </div>
-</footer>
-
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-<script src="js/store.js"></script>
-<script src="js/cartlink.js"></script>
-<script src="js/app.js"></script>
-</body>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="header-actions">
+          <button type="button" id="export-btn" class="btn btn-ghost">
+            Export backup
+          </button>
+          <label class="btn btn-ghost file-btn">
+            Import backup
+            <input
+              type="file"
+              id="import-input"
+              accept="application/json,.json"
+              hidden
+            />
+          </label>
+        </div>
+        <p>
+          Stored locally in this browser. Export backups regularly. No automatic
+          sync.
+        </p>
+        <a href="#/feed">CARTLINK feed</a> ·
+        <a href="Coverage.md">Coverage register</a> ·
+        <a href="cartlink/geometry-license.txt"
+          >Circuit geometry © Tomislav Bacinger</a
+        >
+        <p>TrackRecords by Possibly So</p>
+      </div>
+    </footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="js/library.js"></script>
+    <script src="js/timing.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/cartlink.js"></script>
+    <script src="js/race.js"></script>
+    <script src="js/app.js"></script>
+  </body>
 </html>

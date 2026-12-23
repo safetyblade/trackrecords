@@ -41,7 +41,7 @@
         platforms: g.platforms,
         styleTags: g.styleTags,
         trackCount: coverage.tracksPerGame[g.id],
-        carCount: coverage.carsPerGame[g.id]
+        carCount: coverage.carsPerGame[g.id],
       };
     });
 
@@ -52,7 +52,7 @@
         real: t.real,
         presentations: t.presentations.map(function (p) {
           return { gameId: p.gameId, name: p.name, layouts: p.layouts };
-        })
+        }),
       };
     });
 
@@ -82,7 +82,7 @@
         timeMs: r.timeMs,
         time: store.formatTime ? store.formatTime(r.timeMs) : null,
         label: r.label,
-        source: r.source
+        source: r.source,
       };
     });
 
@@ -102,31 +102,48 @@
           layout: t.layout,
           kind: t.kind,
           timeCount: 0,
-          bestsByCar: store.bestsByCar(t.gameId, t.trackId, t.layout, t.kind)
+          bestsByCar: store.bestsByCar(t.gameId, t.trackId, t.layout, t.kind),
         };
       }
       groups[key].timeCount += 1;
     });
-    var timesSummary = Object.keys(groups).sort().map(function (key) {
-      var g = groups[key];
-      return {
-        gameId: g.gameId,
-        trackId: g.trackId,
-        layout: g.layout,
-        kind: g.kind,
-        timeCount: g.timeCount,
-        personalBests: g.bestsByCar.map(function (b) {
-          var car = store.carById(b.carId);
-          return {
-            carId: b.carId,
-            carName: car ? car.name : null,
-            timeMs: b.timeMs,
-            time: store.formatTime ? store.formatTime(b.timeMs) : null,
-            date: b.date
-          };
-        })
-      };
-    });
+    var timesSummary = Object.keys(groups)
+      .sort()
+      .map(function (key) {
+        var g = groups[key];
+        return {
+          gameId: g.gameId,
+          trackId: g.trackId,
+          layout: g.layout,
+          kind: g.kind,
+          timeCount: g.timeCount,
+          personalBests: g.bestsByCar.map(function (b) {
+            var car = store.carById(b.carId);
+            return {
+              carId: b.carId,
+              carName: car ? car.name : b.customCar || null,
+              conditions: Object.fromEntries(
+                [
+                  "platform",
+                  "edition",
+                  "rules",
+                  "vehicleClass",
+                  "compound",
+                  "weather",
+                  "assists",
+                  "method",
+                  "setup",
+                  "distance",
+                  "customTrack",
+                ].map((k) => [k, b[k]]),
+              ),
+              timeMs: b.timeMs,
+              time: store.formatTime ? store.formatTime(b.timeMs) : null,
+              date: b.date,
+            };
+          }),
+        };
+      });
 
     return {
       adapter: "cartlink",
@@ -140,13 +157,13 @@
       tracks: tracks,
       cars: cars,
       referenceBests: referenceBests,
-      timesSummary: timesSummary
+      timesSummary: timesSummary,
     };
   }
 
   var api = {
     ADAPTER_VERSION: ADAPTER_VERSION,
-    buildFeed: buildFeed
+    buildFeed: buildFeed,
   };
 
   if (typeof module !== "undefined" && module.exports) {
