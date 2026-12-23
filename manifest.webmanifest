@@ -1,1 +1,22 @@
-{"background_color":"#0e1a16","description":"One record of your lap and race times across the racing games you play, with personal bests per track and per car.","display":"standalone","name":"TrackRecords","short_name":"TrackRecords","start_url":"./index.html","theme_color":"#0e1a16"}
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "name": "TrackRecords",
+  "short_name": "TrackRecords",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "icons": [
+    {
+      "src": "art/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "art/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
