@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "provider": "trackrecords",
+  "capabilities": [
+    "lap",
+    "sector",
+    "counter",
+    "countdown",
+    "checklist",
+    "map",
+    "marker",
+    "notes",
+    "session",
+    "pb",
+    "delta",
+    "instructions",
+    "summary"
+  ],
+  "instruments": [
+    "lap",
+    "sector",
+    "last",
+    "best",
+    "pb",
+    "delta",
+    "counter",
+    "countdown",
+    "fuel",
+    "window",
+    "strategy",
+    "stint",
+    "position",
+    "map",
+    "marker",
+    "vehicle",
+    "setup",
+    "challenge",
+    "results"
+  ],
+  "reference": "/cartlink/data.json",
+  "exchange": "trackrecords.session"
+}

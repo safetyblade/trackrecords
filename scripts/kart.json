@@ -1,0 +1,178 @@
+{
+  "mk8": {
+    "source": "https://www.mariowiki.com/Mario_Kart_8",
+    "courses": [
+      "Mario Kart Stadium",
+      "Water Park",
+      "Sweet Sweet Canyon",
+      "Thwomp Ruins",
+      "Mario Circuit",
+      "Toad Harbor",
+      "Twisted Mansion",
+      "Shy Guy Falls",
+      "Sunshine Airport",
+      "Dolphin Shoals",
+      "Electrodrome",
+      "Mount Wario",
+      "Cloudtop Cruise",
+      "Bone-Dry Dunes",
+      "Bowser's Castle",
+      "Rainbow Road"
+    ]
+  },
+  "smk": {
+    "source": "https://www.mariowiki.com/Super_Mario_Kart",
+    "courses": [
+      "Mario Circuit 1",
+      "Donut Plains 1",
+      "Ghost Valley 1",
+      "Bowser Castle 1",
+      "Mario Circuit 2",
+      "Choco Island 1",
+      "Ghost Valley 2",
+      "Donut Plains 2",
+      "Bowser Castle 2",
+      "Mario Circuit 3",
+      "Koopa Beach 1",
+      "Choco Island 2",
+      "Vanilla Lake 1",
+      "Bowser Castle 3",
+      "Mario Circuit 4",
+      "Donut Plains 3",
+      "Koopa Beach 2",
+      "Ghost Valley 3",
+      "Vanilla Lake 2",
+      "Rainbow Road"
+    ]
+  },
+  "mkdd": {
+    "source": "https://www.mariowiki.com/Mario_Kart:_Double_Dash!!",
+    "courses": [
+      "Luigi Circuit",
+      "Peach Beach",
+      "Baby Park",
+      "Dry Dry Desert",
+      "Mushroom Bridge",
+      "Mario Circuit",
+      "Daisy Cruiser",
+      "Waluigi Stadium",
+      "Sherbet Land",
+      "Mushroom City",
+      "Yoshi Circuit",
+      "DK Mountain",
+      "Wario Colosseum",
+      "Dino Dino Jungle",
+      "Bowser's Castle",
+      "Rainbow Road"
+    ]
+  },
+  "mk7": {
+    "source": "https://www.mariowiki.com/Mario_Kart_7",
+    "courses": [
+      "Toad Circuit",
+      "Daisy Hills",
+      "Cheep Cheep Lagoon",
+      "Shy Guy Bazaar",
+      "Wuhu Loop",
+      "Mario Circuit",
+      "Music Park",
+      "Rock Rock Mountain",
+      "Piranha Plant Slide",
+      "Wario Shipyard",
+      "Neo Bowser City",
+      "Maka Wuhu",
+      "DK Jungle",
+      "Rosalina's Ice World",
+      "Bowser's Castle",
+      "Rainbow Road"
+    ]
+  },
+  "mksc": {
+    "source": "https://www.mariowiki.com/Mario_Kart:_Super_Circuit",
+    "courses": [
+      "Peach Circuit",
+      "Shy Guy Beach",
+      "Riverside Park",
+      "Bowser Castle 1",
+      "Mario Circuit",
+      "Boo Lake",
+      "Cheese Land",
+      "Bowser Castle 2",
+      "Luigi Circuit",
+      "Sky Garden",
+      "Cheep-Cheep Island",
+      "Sunset Wilds",
+      "Snow Land",
+      "Ribbon Road",
+      "Yoshi Desert",
+      "Bowser Castle 3",
+      "Lakeside Park",
+      "Broken Pier",
+      "Bowser Castle 4",
+      "Rainbow Road"
+    ]
+  },
+  "mkds": {
+    "source": "https://www.mariowiki.com/Mario_Kart_DS",
+    "courses": [
+      "Figure-8 Circuit",
+      "Yoshi Falls",
+      "Cheep Cheep Beach",
+      "Luigi's Mansion",
+      "Desert Hills",
+      "Delfino Square",
+      "Waluigi Pinball",
+      "Shroom Ridge",
+      "DK Pass",
+      "Tick-Tock Clock",
+      "Mario Circuit",
+      "Airship Fortress",
+      "Wario Stadium",
+      "Peach Gardens",
+      "Bowser Castle",
+      "Rainbow Road"
+    ]
+  },
+  "mario-kart-64": {
+    "source": "https://www.mariowiki.com/Mario_Kart_64",
+    "courses": [
+      "Luigi Raceway",
+      "Moo Moo Farm",
+      "Koopa Troopa Beach",
+      "Kalimari Desert",
+      "Toad's Turnpike",
+      "Frappe Snowland",
+      "Choco Mountain",
+      "Mario Raceway",
+      "Wario Stadium",
+      "Sherbet Land",
+      "Royal Raceway",
+      "Bowser's Castle",
+      "D.K.'s Jungle Parkway",
+      "Yoshi Valley",
+      "Banshee Boardwalk",
+      "Rainbow Road"
+    ]
+  },
+  "mkw": {
+    "source": "https://www.mariowiki.com/Mario_Kart_Wii",
+    "courses": [
+      "Luigi Circuit",
+      "Moo Moo Meadows",
+      "Mushroom Gorge",
+      "Toad's Factory",
+      "Mario Circuit",
+      "Coconut Mall",
+      "DK Summit",
+      "Wario's Gold Mine",
+      "Daisy Circuit",
+      "Koopa Cape",
+      "Maple Treeway",
+      "Grumble Volcano",
+      "Dry Dry Ruins",
+      "Moonview Highway",
+      "Bowser's Castle",
+      "Rainbow Road"
+    ]
+  }
+}
