@@ -621,3 +621,49 @@ pre {
 #remaining {
   font-variant-numeric: tabular-nums;
 }
+@media (max-width: 850px) {
+  .times thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .times,
+  .times tbody {
+    display: block;
+    width: 100%;
+  }
+  .times tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    background: var(--panel);
+    border: 1px solid var(--stroke);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    padding: 16px;
+    align-items: center;
+  }
+  .times td {
+    display: block;
+    grid-column: 1/-1;
+    min-width: 0;
+    border: 0;
+    padding: 3px 0;
+  }
+  .times td:first-child {
+    grid-column: 1;
+    font-size: 24px;
+    margin: 0;
+  }
+  .times td:nth-child(2) {
+    grid-column: 2;
+    text-transform: uppercase;
+    color: white;
+    font: 600 14px Jet;
+  }
+  .times .pb-badge {
+    display: inline-block;
+    margin-left: 10px;
+  }
+}

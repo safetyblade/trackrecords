@@ -488,7 +488,8 @@ ${context()}<details><summary>Racing calculators</summary><div id="calc"></div><
     $("preset").onchange = () => {
       session.preset = $("preset").value;
       session.pins = null;
-      config.kind = session.preset === "Rally" ? "stage" : "lap";
+      if (!session.events)
+        config.kind = session.preset === "Rally" ? "stage" : "lap";
       refresh();
     };
     all(".chip input").forEach(
@@ -498,10 +499,15 @@ ${context()}<details><summary>Racing calculators</summary><div id="calc"></div><
             all(".chip input").some((n) => n.checked && n.value === k),
           );
           refresh();
+          app.querySelector(".chip input").closest("details").open = true;
         }),
     );
     if ($("type"))
       $("type").onchange = () => {
+        if (session.events) {
+          $("type").value = config.kind || "lap";
+          return toast("Finish or reset before changing record type.");
+        }
         config.kind = $("type").value;
         refresh();
       };
@@ -760,7 +766,15 @@ ${context()}<details><summary>Racing calculators</summary><div id="calc"></div><
             values.every(
               (n, j) =>
                 n >= 0 &&
-                (!["laps", "stops"].includes(labels[j]) || Number.isInteger(n)),
+                (!["laps", "stops"].includes(labels[j]) ||
+                  Number.isInteger(n)) &&
+                (![
+                  "laps",
+                  "seconds",
+                  "lap seconds",
+                  "reference seconds",
+                ].includes(labels[j]) ||
+                  n > 0),
             ) &&
             Number.isFinite(v) &&
             (v > 0 || i >= 4)
@@ -936,7 +950,7 @@ ${btn("save", "Save setup", "red")} ${link(path("engine"), "Race Engineer")}</di
               v,
             ),
             b = a.filter((x) => x.isNewBest);
-          return `<div class="card">${pbList([v])}${a.length} attempts · ${b.length} bests · ${S.formatDelta(v.timeMs - a[0].timeMs)} from first<p>${b.map((x) => e(x.date) + " · " + fmt(x.timeMs)).join(" → ")}</p></div>`;
+          return `<div class="card">${pbList([v])}${a.length} attempt${a.length === 1 ? "" : "s"} · ${b.length} best${b.length === 1 ? "" : "s"} · ${S.formatDelta(v.timeMs - a[0].timeMs)} from first<p>${b.map((x) => e(x.date) + " · " + fmt(x.timeMs)).join(" → ")}</p></div>`;
         })
         .join("") ||
       "Choose practice as the timing type to keep training separate."
@@ -1144,20 +1158,18 @@ ${btn("exportSession", "Export session")}<label>Import session<input type="file"
     render(parts) {
       cancelAnimationFrame(frame);
       mode = parts[0];
-      document
-        .querySelectorAll("nav a")
-        .forEach((a) =>
-          a.classList.toggle(
-            "active",
-            a.dataset.nav ===
-              ({
-                track: "tracks",
-                game: "games",
-                car: "garage",
-                setup: "garage",
-              }[mode] ?? mode),
-          ),
-        );
+      document.querySelectorAll("nav a").forEach((a) =>
+        a.classList.toggle(
+          "active",
+          a.dataset.nav ===
+            ({
+              track: "tracks",
+              game: "games",
+              car: "garage",
+              setup: "garage",
+            }[mode] ?? mode),
+        ),
+      );
       if (store.locked()) {
         app.textContent =
           "Local data unreadable. Export the original file before restoring a valid backup.";

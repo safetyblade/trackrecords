@@ -1645,6 +1645,12 @@
             (v) =>
               obj(v) &&
               obj(v.config) &&
+              Object.values(v.config).every((x) => typeof x === "string") &&
+              (!v.count ||
+                (Number.isFinite(v.count.duration) &&
+                  Number.isFinite(v.count.bank))) &&
+              (!v.preset || typeof v.preset === "string") &&
+              (!v.offset || Number.isInteger(v.offset)) &&
               (!v.pins ||
                 (Array.isArray(v.pins) &&
                   v.pins.every((k) => typeof k === "string"))) &&
@@ -1654,7 +1660,14 @@
               ["markers", "setups", "challenges", "stints"].every(
                 (k) => Array.isArray(v[k]) && v[k].every(obj),
               ) &&
-              (!v.clock || Array.isArray(v.clock.lapTotals)),
+              v.markers.every((m) =>
+                [m.x, m.y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1),
+              ) &&
+              (!v.clock ||
+                (Number.isFinite(v.clock.banked) &&
+                  Array.isArray(v.clock.lapTotals) &&
+                  v.clock.lapTotals.length === (v.events || "").length &&
+                  v.clock.lapTotals.every(Number.isFinite))),
           )))
     );
   }
