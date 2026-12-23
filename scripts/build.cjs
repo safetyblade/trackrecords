@@ -6,6 +6,7 @@ for (const dir of ["art", "cartlink", "js", "."]) {
   for (const file of dir === "."
     ? [
         "index.html",
+        "cartlink-export.html",
         "styles.css",
         "cartlink.json",
         "cartlink-tools.json",
